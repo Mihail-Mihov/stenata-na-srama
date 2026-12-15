@@ -1,16 +1,107 @@
-# React + Vite
+# Стената на срама
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Стената на срама** е уеб приложение за показване на публични личности, които са рекламирали хазартни услуги или продукти. Посетителите могат да разглеждат одобрени записи, да предлагат нови личности и да докладват грешна или съмнителна информация.
 
-Currently, two official plugins are available:
+Проектът е реализиран с React и Vite и използва Firebase Firestore за данни и Firebase Authentication за администраторския панел.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Функционалности
 
-## React Compiler
+- Публичен списък с одобрени личности
+- Типове записи: спортист, артист, инфлуенсър или друго
+- Изображение и източник на снимката
+- Форма за предложение на нова личност
+- Форма за докладване на нередност
+- Админ панел за одобряване или отхвърляне на предложения
+- Обработка и изтриване на получени доклади
+- Вградена Firebase-конфигурация за директна работа на приложението
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Технологии
 
-## Expanding the ESLint configuration
+- React 19
+- Vite 8
+- Firebase Authentication
+- Firebase Cloud Firestore
+- ESLint
+- Plain CSS
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Изисквания
+
+- Node.js 20 или по-нова версия
+- npm
+- Firebase проект с активирани Authentication и Firestore
+
+## Локално стартиране
+
+1. Клонирайте проекта:
+
+   ```bash
+   git clone <repository-url>
+   cd stenata-na-srama
+   ```
+
+2. Инсталирайте зависимостите:
+
+   ```bash
+   npm install
+   ```
+
+3. Стартирайте разработващия сървър:
+
+   ```bash
+   npm run dev
+   ```
+
+4. Отворете адреса, показан от Vite, обикновено [http://localhost:5173](http://localhost:5173).
+
+## Достъпни команди
+
+```bash
+npm run dev      # стартира локално разработващия сървър
+npm run build    # създава production build в dist/
+npm run preview  # локално преглежда production build
+npm run lint     # проверява изходния код с ESLint
+```
+
+## Firebase настройка
+
+Конфигурацията на Firebase е в [src/firebase.js](src/firebase.js). За собствено Firebase приложение заменете стойностите на `firebaseConfig` с конфигурацията от Firebase Console.
+
+Приложението използва следните Firestore колекции:
+
+| Колекция | Съдържание |
+| --- | --- |
+| `people` | Одобрени и публикуеми записи |
+| `suggestions` | Предложения, чакащи администраторско одобряване |
+| `reports` | Доклади за грешни или неточни записи |
+
+За администраторския панел:
+
+1. Активирайте Firebase Authentication.
+2. Включете метод за вход с имейл и парола.
+3. Създайте потребител в Firebase Console.
+4. Отворете админ панела на `/#admin`.
+
+> Препоръчително е да зададете Firestore Security Rules, така че публичните потребители да могат да четат само одобрени записи и да пишат само в разрешените публични форми. Администраторът трябва да има права за четене и запис във всички нужни колекции.
+
+## Структура на проекта
+
+```text
+src/
+├── App.jsx                 # Основна страница и hash routing
+├── firebase.js             # Firebase инициализация
+├── index.css               # Глобални стилове
+├── main.jsx                # React entry point
+└── components/
+    ├── Admin.jsx           # Вход и администраторски панел
+    ├── Card.jsx            # Карта за публикувана личност
+    ├── ReportForm.jsx      # Форма за докладване
+    └── SuggestForm.jsx     # Форма за предложение
+```
+
+## Поток за публикуване
+
+1. Посетителят изпраща предложение чрез бутона **„Добави личност“**.
+2. Данните се записват в колекцията `suggestions`.
+3. Администраторът влиза през `/#admin`.
+4. Администраторът добавя валиден линк към снимка и авторство/източник и одобрява записа.
+5. Одобреният запис се добавя в `people`, а предложението се премахва.
