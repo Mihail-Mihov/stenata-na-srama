@@ -1,45 +1,47 @@
-import { useState } from 'react'
+const TYPES = {
+  athlete: 'Спортист',
+  artist: 'Артист',
+  influencer: 'Инфлуенсър',
+  other: 'Друго',
+}
 
-function SuggestForm({ onClose }) {
-  const [name, setName] = useState('')
-  const [company, setCompany] = useState('')
-  const [source, setSource] = useState('')
-
-  function handleSubmit(e) {
-    e.preventDefault()
-    console.log({ name, company, source })
-    onClose()
+function sourceName(src) {
+  try {
+    return new URL(src).hostname.replace(/^www\./, '')
+  } catch {
+    return src
   }
+}
 
+function Card({ name, company, type, where, how, photo, photoSource, source }) {
   return (
-    <div className="modal-backdrop">
-      <form className="modal" onSubmit={handleSubmit}>
-        <h2>Ново предложение</h2>
-        <input
-          placeholder="Име"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <input
-          placeholder="Компания"
-          value={company}
-          onChange={(e) => setCompany(e.target.value)}
-          required
-        />
-        <input
-          placeholder="Линк към източник (реклама или статия)"
-          value={source}
-          onChange={(e) => setSource(e.target.value)}
-          required
-        />
-        <div className="modal-buttons">
-          <button type="button" onClick={onClose}>Отказ</button>
-          <button type="submit">Изпрати</button>
+    <article className="card">
+      {photo ? (
+        <img className="card-photo" src={photo} alt={name} />
+      ) : (
+        <div className="card-photo card-photo-empty" />
+      )}
+      <div className="card-body">
+        <div className="tags">
+          <span className="badge">{company}</span>
+          {TYPES[type] && <span className="badge badge-type">{TYPES[type]}</span>}
         </div>
-      </form>
-    </div>
+      <h2>{name}</h2>
+{where && (
+  <p className="field">
+    <span className="field-label">Къде:</span> {where}
+  </p>
+)}
+{how && (
+  <p className="field">
+    <span className="field-label">Как:</span> {how}
+  </p>
+)}
+        {source && <p className="source">Източник: {sourceName(source)}</p>}
+        {photoSource && <p className="source">Снимка: {photoSource}</p>}
+      </div>
+    </article>
   )
 }
 
-export default SuggestForm
+export default Card
